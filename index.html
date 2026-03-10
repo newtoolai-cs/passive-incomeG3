@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Gift Chest Reveal</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #7B2FBE;
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+    width: 100%;
+  }
+
+  /* ===== HEADER BAR ===== */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px 8px;
+    gap: 10px;
+    background: rgba(90, 20, 160, 0.5);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .top-bar .back-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+
+  .top-bar .back-icon:hover { background: rgba(255,255,255,0.2); }
+
+  .top-bar .back-icon svg {
+    width: 16px;
+    height: 16px;
+    stroke: #fff;
+    stroke-width: 2.5;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .top-bar h1 {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    opacity: 0.95;
+  }
+
+  /* ===== ALL SCREENS ===== */
+  .screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 52px);
+    padding: 20px;
+    position: relative;
+  }
+
+  .screen.active { display: flex; }
+
+  /* ===== SCREEN 1: CHEST ===== */
+  #chest-screen {
+    background: linear-gradient(180deg, #8B35D0 0%, #6A1FB0 50%, #7B2FBE 100%);
+  }
+
+  .chest-wrapper {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    cursor: pointer;
+    animation: chestFloat 2.5s ease-in-out infinite;
+  }
+
+  @keyframes chestFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  .chest-wrapper.shaking {
+    animation: chestShake 0.12s ease-in-out infinite;
+  }
+
+  @keyframes chestShake {
+    0%, 100% { transform: translateX(0) rotate(0deg); }
+    25% { transform: translateX(-4px) rotate(-2deg); }
+    75% { transform: translateX(4px) rotate(2deg); }
+  }
+
+  .chest-wrapper.opening {
+    animation: chestOpen 0.8s ease-out forwards;
+  }
+
+  @keyframes chestOpen {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.2); }
+    60% { transform: scale(1.3); opacity: 1; }
+    100% { transform: scale(2); opacity: 0; }
+  }
+
+  /* Chest built with CSS */
+  .chest-box {
+    width: 160px;
+    height: 120px;
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .chest-body {
+    width: 100%;
+    height: 80px;
+    background: linear-gradient(135deg, #f0f0f8, #d8d8e8);
+    border-radius: 12px;
+    position: absolute;
+    bottom: 0;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.2), inset 0 2px 0 rgba(255,255,255,0.6);
+    border: 2px solid rgba(255,255,255,0.3);
+  }
+
+  .chest-body::after {
+    content: '';
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 28px;
+    height: 28px;
+    background: linear-gradient(135deg, #ffd700, #ffaa00);
+    border-radius: 6px;
+    box-shadow: 0 2px 8px rgba(255,170,0,0.4);
+  }
+
+  .chest-lid {
+    width: 110%;
+    height: 40px;
+    background: linear-gradient(135deg, #f8f8ff, #e0e0ee);
+    border-radius: 10px 10px 4px 4px;
+    position: absolute;
+    bottom: 72px;
+    left: 50%;
+    transform: translateX(-50%);
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.1), inset 0 2px 0 rgba(255,255,255,0.8);
+    border: 2px solid rgba(255,255,255,0.3);
+    transform-origin: bottom center;
+    transition: transform 0.3s;
+  }
+
+  .chest-wrapper.shaking .chest-lid {
+    animation: lidBounce 0.15s ease-in-out infinite;
+  }
+
+  @keyframes lidBounce {
+    0%, 100% { transform: translateX(-50%) rotate(0); }
+    50% { transform: translateX(-50%) rotate(-3deg) translateY(-3px); }
+  }
+
+  .chest-flame {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 48px;
+    animation: flamePulse 0.8s ease-in-out infinite alternate;
+    filter: drop-shadow(0 0 12px rgba(255,120,0,0.6));
+  }
+
+  @keyframes flamePulse {
+    from { transform: translateX(-50%) scale(0.9); }
+    to { transform: translateX(-50%) scale(1.1); }
+  }
+
+  /* Glow behind chest */
+  .chest-glow {
+    position: absolute;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,200,60,0.2) 0%, transparent 70%);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation: glowPulse 2s ease-in-out infinite alternate;
+  }
+
+  @keyframes glowPulse {
+    from { opacity: 0.5; transform: translate(-50%, -50%) scale(0.9); }
+    to { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+  }
+
+  .tap-hint {
+    margin-top: 30px;
+    font-size: 14px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.55);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    animation: hintPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes hintPulse {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 0.7; }
+  }
+
+  /* Burst particles */
+  .burst-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+    overflow: hidden;
+  }
+
+  .burst-particle {
+    position: absolute;
+    border-radius: 50%;
+    animation: burstFly linear forwards;
+  }
+
+  @keyframes burstFly {
+    0% { transform: translate(0, 0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+  }
+
+  /* ===== SCREEN 2: GIFT GRID ===== */
+  #gifts-screen {
+    background: linear-gradient(180deg, #8B35D0 0%, #7B2FBE 100%);
+    justify-content: flex-start;
+    padding-top: 24px;
+  }
+
+  .gifts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+    max-width: 340px;
+    margin-bottom: 24px;
+  }
+
+  .gift-reveal-card {
+    background: rgba(255,255,255,0.1);
+    border-radius: 16px;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.12);
+    opacity: 0;
+    transform: scale(0.5) rotate(-10deg);
+    transition: opacity 0.5s, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .gift-reveal-card.revealed {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+
+  .gift-reveal-card img {
+    width: 85%;
+    height: 85%;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.2));
+  }
+
+  .collect-btn {
+    display: block;
+    width: 100%;
+    max-width: 340px;
+    padding: 16px;
+    background: linear-gradient(135deg, #ff4444, #ff6b35);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    letter-spacing: 0.5px;
+    box-shadow: 0 6px 24px rgba(255, 68, 68, 0.45);
+    transition: transform 0.2s, box-shadow 0.2s;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.5s 0.8s, transform 0.5s 0.8s;
+  }
+
+  .collect-btn.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .collect-btn:active {
+    transform: scale(0.97);
+    box-shadow: 0 3px 12px rgba(255, 68, 68, 0.3);
+  }
+
+  /* ===== SCREEN 3: USERNAME ===== */
+  #username-screen {
+    background: linear-gradient(180deg, #8B35D0 0%, #6A1FB0 100%);
+  }
+
+  .username-card {
+    width: 100%;
+    max-width: 360px;
+    text-align: center;
+    animation: cardPopIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes cardPopIn {
+    from { transform: scale(0.8) translateY(30px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  .username-card .title-text {
+    font-size: 28px;
+    font-weight: 900;
+    background: linear-gradient(135deg, #ff4444, #ff8833);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 10px;
+    line-height: 1.2;
+  }
+
+  .username-card .subtitle-text {
+    font-size: 14px;
+    color: rgba(255,255,255,0.75);
+    margin-bottom: 28px;
+    font-weight: 500;
+  }
+
+  .username-input-wrap {
+    position: relative;
+    margin-bottom: 18px;
+  }
+
+  .username-input-wrap input {
+    width: 100%;
+    padding: 15px 20px;
+    background: rgba(255,255,255,0.08);
+    border: 2.5px solid transparent;
+    border-image: linear-gradient(135deg, #ff4444, #ff8833, #e040fb) 1;
+    border-radius: 0;
+    font-size: 16px;
+    color: #fff;
+    font-family: inherit;
+    font-weight: 500;
+    outline: none;
+    transition: background 0.2s;
+  }
+
+  /* Use a wrapper trick for rounded gradient border */
+  .gradient-border {
+    padding: 2.5px;
+    background: linear-gradient(135deg, #ff4444, #ff8833, #e040fb);
+    border-radius: 14px;
+    margin-bottom: 18px;
+  }
+
+  .gradient-border input {
+    width: 100%;
+    padding: 14px 20px;
+    background: #5a18a0;
+    border: none;
+    border-radius: 11px;
+    font-size: 16px;
+    color: #fff;
+    font-family: inherit;
+    font-weight: 500;
+    outline: none;
+    transition: background 0.2s;
+  }
+
+  .gradient-border input::placeholder {
+    color: rgba(255,255,255,0.4);
+    font-weight: 400;
+  }
+
+  .gradient-border input:focus {
+    background: #4e1590;
+  }
+
+  .proceed-btn {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, #ff4444, #e040fb);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 4px 20px rgba(224, 64, 251, 0.35);
+    transition: transform 0.2s;
+  }
+
+  .proceed-btn:active { transform: scale(0.97); }
+  .proceed-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  /* Loading dots */
+  .loading-dots { display: inline-flex; gap: 5px; align-items: center; }
+  .loading-dots span {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    background: #fff;
+    border-radius: 50%;
+    animation: dotBounce 0.6s infinite alternate;
+  }
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes dotBounce {
+    from { opacity: 0.3; transform: scale(0.7); }
+    to { opacity: 1; transform: scale(1.3); }
+  }
+
+  /* ===== SCREEN 4: CONGRATS ===== */
+  #congrats-screen {
+    background: linear-gradient(180deg, #8B35D0 0%, #7B2FBE 100%);
+  }
+
+  .congrats-content {
+    text-align: center;
+    z-index: 2;
+    position: relative;
+    animation: congratsPop 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes congratsPop {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .congrats-check {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    box-shadow: 0 0 50px rgba(34, 197, 94, 0.35);
+  }
+
+  .congrats-check svg {
+    width: 44px;
+    height: 44px;
+    stroke: #fff;
+    stroke-width: 3.5;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .congrats-check svg path {
+    stroke-dasharray: 60;
+    stroke-dashoffset: 60;
+    animation: drawCheck 0.6s 0.3s forwards;
+  }
+
+  @keyframes drawCheck { to { stroke-dashoffset: 0; } }
+
+  .congrats-content h2 {
+    font-size: 24px;
+    font-weight: 800;
+    margin-bottom: 6px;
+    color: #fff;
+  }
+
+  .congrats-content .username-display {
+    color: #ffd700;
+  }
+
+  .congrats-content p {
+    font-size: 15px;
+    color: rgba(255,255,255,0.6);
+    font-weight: 500;
+  }
+
+  /* Confetti for congrats */
+  .confetti-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .confetti-dot {
+    position: absolute;
+    border-radius: 50%;
+    top: -10px;
+    animation: confDotFall linear forwards;
+  }
+
+  @keyframes confDotFall {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    80% { opacity: 0.8; }
+    100% { transform: translateY(110vh) scale(0.4); opacity: 0; }
+  }
+
+  ::-webkit-scrollbar { width: 0; }
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<div class="top-bar">
+  <div class="back-icon" id="backBtn">
+    <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+  </div>
+  <h1>Gift Chest Reveal</h1>
+</div>
+
+<!-- ===== SCREEN 1: CHEST ===== -->
+<div class="screen active" id="chest-screen">
+  <div class="chest-glow"></div>
+  <div class="chest-wrapper" id="chestWrapper">
+    <div class="chest-box">
+      <div class="chest-lid"></div>
+      <div class="chest-body"></div>
+    </div>
+    <div class="chest-flame">🔥</div>
+  </div>
+  <div class="tap-hint" id="tapHint">Tap or shake to open</div>
+</div>
+
+<!-- Burst particles container -->
+<div class="burst-container" id="burstContainer"></div>
+
+<!-- ===== SCREEN 2: GIFT GRID ===== -->
+<div class="screen" id="gifts-screen">
+  <div class="gifts-grid" id="giftsGrid"></div>
+  <button class="collect-btn" id="collectBtn">Collect Them All!</button>
+</div>
+
+<!-- ===== SCREEN 3: USERNAME ===== -->
+<div class="screen" id="username-screen">
+  <div class="username-card">
+    <div class="title-text">You got the gifts!</div>
+    <div class="subtitle-text">Enter your username to claim them.</div>
+    <div class="gradient-border">
+      <input type="text" id="usernameInput" placeholder="Enter your username" autocomplete="off" spellcheck="false">
+    </div>
+    <button class="proceed-btn" id="proceedBtn">Proceed</button>
+  </div>
+</div>
+
+<!-- ===== SCREEN 4: CONGRATS ===== -->
+<div class="screen" id="congrats-screen">
+  <div class="confetti-layer" id="confettiLayer"></div>
+  <div class="congrats-content">
+    <div class="congrats-check">
+      <svg viewBox="0 0 40 40"><path d="M10 20 L18 28 L30 12"/></svg>
+    </div>
+    <h2>Congratulations, <span class="username-display" id="displayName">@user</span>!</h2>
+    <p>Gift Claimed!</p>
+  </div>
+</div>
+
+<script>
+  // ===== Gift Data (Most Expensive TikTok Gifts) =====
+  const giftPool = [
+    { name: "TikTok Universe", img: "https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/8f471afbcebfda3841a6cc515e381f58~tplv-obj.webp" },
+    { name: "Pegasus", img: "https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/f600a2495ab5d250e7da2066484a9383.png~tplv-obj.webp" },
+    { name: "Julius Champion", img: "https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/78260c7f1dac82bd979279b5e04bffeb.png~tplv-obj.webp" },
+    { name: "Fire Phoenix", img: "https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/bfb8425a7e8fa03f9fec05a973a4a506.png~tplv-obj.webp" },
+    { name: "Thunder Falcon", img: "https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/26f3fbcda383e6093a19b8e7351a164c~tplv-obj.webp" },
+    { name: "TikTok Stars", img: "https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/b1667c891ed39fd68ba7252fff7a1e7c~tplv-obj.webp" },
+    { name: "Zeus", img: "https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/01793f9afe15f5037a9dc10435c37c85.png~tplv-obj.webp" },
+    { name: "Leon and Lion", img: "https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/a291aedacf27d22c3fd2d83575d2bee9~tplv-obj.webp" },
+    { name: "TikTok Universe+", img: "https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/b13105782e8bf8fbefaa83b7af413cee~tplv-obj.webp" },
+  ];
+
+  // Pick 6 random gifts
+  const chosenGifts = [...giftPool].sort(() => Math.random() - 0.5).slice(0, 6);
+
+  // ===== DOM refs =====
+  const chestWrapper = document.getElementById('chestWrapper');
+  const tapHint = document.getElementById('tapHint');
+  const burstContainer = document.getElementById('burstContainer');
+  const giftsGrid = document.getElementById('giftsGrid');
+  const collectBtn = document.getElementById('collectBtn');
+  const usernameInput = document.getElementById('usernameInput');
+  const proceedBtn = document.getElementById('proceedBtn');
+  const displayName = document.getElementById('displayName');
+
+  const screens = {
+    chest: document.getElementById('chest-screen'),
+    gifts: document.getElementById('gifts-screen'),
+    username: document.getElementById('username-screen'),
+    congrats: document.getElementById('congrats-screen'),
+  };
+
+  function showScreen(name) {
+    Object.values(screens).forEach(s => s.classList.remove('active'));
+    screens[name].classList.add('active');
+  }
+
+  // ===== Build gift grid =====
+  chosenGifts.forEach(gift => {
+    const card = document.createElement('div');
+    card.className = 'gift-reveal-card';
+    card.innerHTML = `<img src="${gift.img}" alt="${gift.name}" loading="eager">`;
+    giftsGrid.appendChild(card);
+  });
+
+  // ===== SCREEN 1: Chest open (tap OR shake) =====
+  let chestOpened = false;
+
+  function openChest() {
+    if (chestOpened) return;
+    chestOpened = true;
+    tapHint.style.opacity = '0';
+
+    // Phase 1: Shake
+    chestWrapper.classList.add('shaking');
+
+    // Phase 2: Open after shake
+    setTimeout(() => {
+      chestWrapper.classList.remove('shaking');
+      chestWrapper.classList.add('opening');
+      spawnBurst();
+    }, 1200);
+
+    // Phase 3: Go to gifts screen
+    setTimeout(() => {
+      showScreen('gifts');
+      revealGifts();
+    }, 2000);
+  }
+
+  chestWrapper.addEventListener('click', openChest);
+
+  // ===== Phone Shake Detection (DeviceMotion) =====
+  let lastX = 0, lastY = 0, lastZ = 0;
+  let lastShakeTime = 0;
+  const SHAKE_THRESHOLD = 25;
+
+  function handleMotion(e) {
+    const acc = e.accelerationIncludingGravity;
+    if (!acc || acc.x == null) return;
+
+    const deltaX = Math.abs(acc.x - lastX);
+    const deltaY = Math.abs(acc.y - lastY);
+    const deltaZ = Math.abs(acc.z - lastZ);
+
+    lastX = acc.x;
+    lastY = acc.y;
+    lastZ = acc.z;
+
+    const totalDelta = deltaX + deltaY + deltaZ;
+    const now = Date.now();
+
+    if (totalDelta > SHAKE_THRESHOLD && now - lastShakeTime > 1000) {
+      lastShakeTime = now;
+      // Only trigger on chest screen
+      if (screens.chest.classList.contains('active')) {
+        openChest();
+      }
+    }
+  }
+
+  // Request motion permission on iOS 13+ (requires user gesture)
+  function enableShake() {
+    if (typeof DeviceMotionEvent !== 'undefined' &&
+        typeof DeviceMotionEvent.requestPermission === 'function') {
+      // iOS 13+ needs permission
+      DeviceMotionEvent.requestPermission()
+        .then(state => {
+          if (state === 'granted') {
+            window.addEventListener('devicemotion', handleMotion);
+          }
+        })
+        .catch(console.error);
+    } else if ('DeviceMotionEvent' in window) {
+      // Android & older iOS — just listen
+      window.addEventListener('devicemotion', handleMotion);
+    }
+  }
+
+  // Try to enable on first user interaction (needed for iOS permission)
+  document.addEventListener('click', function initMotion() {
+    enableShake();
+    document.removeEventListener('click', initMotion);
+  }, { once: true });
+
+  // Also try immediately (works on Android)
+  enableShake();
+
+  // ===== Burst particles =====
+  function spawnBurst() {
+    const colors = ['#ffd700', '#ff6b35', '#e040fb', '#fff', '#ff4444', '#00e5ff'];
+    const rect = chestWrapper.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+
+    for (let i = 0; i < 40; i++) {
+      const p = document.createElement('div');
+      p.className = 'burst-particle';
+      const angle = (Math.PI * 2 * i) / 40 + (Math.random() - 0.5) * 0.5;
+      const dist = 100 + Math.random() * 200;
+      const tx = Math.cos(angle) * dist;
+      const ty = Math.sin(angle) * dist;
+      const size = 4 + Math.random() * 10;
+
+      p.style.cssText = `
+        left: ${cx}px; top: ${cy}px;
+        width: ${size}px; height: ${size}px;
+        background: ${colors[Math.floor(Math.random() * colors.length)]};
+        border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+        --tx: ${tx}px; --ty: ${ty}px;
+        animation-duration: ${0.6 + Math.random() * 0.5}s;
+      `;
+      burstContainer.appendChild(p);
+    }
+    setTimeout(() => { burstContainer.innerHTML = ''; }, 1500);
+  }
+
+  // ===== Reveal gifts one by one =====
+  function revealGifts() {
+    const cards = giftsGrid.querySelectorAll('.gift-reveal-card');
+    cards.forEach((card, i) => {
+      setTimeout(() => {
+        card.classList.add('revealed');
+      }, 150 * i);
+    });
+    // Show collect button after all revealed
+    setTimeout(() => {
+      collectBtn.classList.add('show');
+    }, 150 * cards.length + 200);
+  }
+
+  // ===== SCREEN 2: Collect =====
+  collectBtn.addEventListener('click', () => {
+    showScreen('username');
+    setTimeout(() => usernameInput.focus(), 400);
+  });
+
+  // ===== SCREEN 3: Proceed =====
+  proceedBtn.addEventListener('click', () => {
+    const val = usernameInput.value.trim();
+    if (!val) {
+      usernameInput.style.background = 'rgba(255,50,50,0.15)';
+      usernameInput.setAttribute('placeholder', 'Please enter a username!');
+      setTimeout(() => {
+        usernameInput.style.background = '#5a18a0';
+        usernameInput.setAttribute('placeholder', 'Enter your username');
+      }, 1500);
+      return;
+    }
+
+    proceedBtn.innerHTML = '<span class="loading-dots"><span></span><span></span><span></span></span>';
+    proceedBtn.disabled = true;
+
+    const name = val.startsWith('@') ? val : '@' + val;
+
+    setTimeout(() => {
+      displayName.textContent = name;
+      showScreen('congrats');
+      spawnConfetti();
+      proceedBtn.innerHTML = 'Proceed';
+      proceedBtn.disabled = false;
+    }, 1500);
+  });
+
+  usernameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') proceedBtn.click();
+  });
+
+  // ===== SCREEN 4: Back/restart =====
+  document.getElementById('backBtn').addEventListener('click', () => {
+    // Reset everything
+    chestOpened = false;
+    chestWrapper.classList.remove('shaking', 'opening');
+    tapHint.style.opacity = '';
+    collectBtn.classList.remove('show');
+    giftsGrid.querySelectorAll('.gift-reveal-card').forEach(c => c.classList.remove('revealed'));
+    usernameInput.value = '';
+    showScreen('chest');
+  });
+
+  // ===== Confetti dots =====
+  function spawnConfetti() {
+    const layer = document.getElementById('confettiLayer');
+    layer.innerHTML = '';
+    const colors = ['#ffd700', '#ff4444', '#e040fb', '#00e5ff', '#22c55e', '#fff', '#ff8833', '#7c3aed'];
+
+    for (let i = 0; i < 100; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'confetti-dot';
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const size = 5 + Math.random() * 8;
+      const left = Math.random() * 100;
+      const delay = Math.random() * 2.5;
+      const duration = 2 + Math.random() * 3;
+
+      dot.style.cssText = `
+        left: ${left}%;
+        width: ${size}px;
+        height: ${size}px;
+        background: ${color};
+        animation-duration: ${duration}s;
+        animation-delay: ${delay}s;
+      `;
+      layer.appendChild(dot);
+    }
+    setTimeout(() => { layer.innerHTML = ''; }, 6000);
+  }
+</script>
+</body>
+</html>
